@@ -1,0 +1,40 @@
+{
+  "name": "InmoAI V2 - nodo IF",
+  "nodes": [
+    {
+      "id": "85eb2de8-3206-48e6-8cc4-cc8fccee5d44",
+      "name": "¿Buscar propiedades?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        -220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "fb8db7cd-c6e8-454a-80d3-2dadd7854b35",
+              "leftValue": "={{ $json.buscar_propiedades === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    }
+  ],
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

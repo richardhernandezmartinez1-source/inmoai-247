@@ -1,0 +1,85 @@
+{
+  "name": "InmoAI | Buscar propiedades",
+  "nodes": [
+    {
+      "id": "462d4435-52c7-47dd-aa01-9c688498be03",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "260306c9-559e-4ef5-b9ed-eb29779aad32",
+      "name": "Inventario",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REEMPLAZAR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Propiedades"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1ef6632c-c933-41b1-ab34-4f3022f0ecd1",
+      "name": "Filtrar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const f=$('Entrada').first().json.filtros||{}; const norm=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim(); const fields=['propiedad_id','operacion','tipo','ciudad','zona']; const rows=$input.all().map(i=>i.json).filter(p=>p.inmobiliaria_id==='inmo_001'&&norm(p.disponibilidad)==='disponible'&&fields.every(k=>!f[k]||norm(p[k])===norm(f[k]))&&p.precio_mxn!==''&&Number(p.precio_mxn)>0&&(f.presupuesto_max==null||Number(p.precio_mxn)<=Number(f.presupuesto_max))&&(f.recamaras_min==null||(p.recamaras!=null&&p.recamaras!==''&&Number(p.recamaras)>=Number(f.recamaras_min)))); const publicFields=['propiedad_id','titulo','operacion','tipo','precio_mxn','ciudad','zona','colonia','recamaras','banos','terreno_m2','construccion_m2','amenidades','requisitos','acepta_credito','url_fotos','url_mapa']; return [{json:{total:rows.length,propiedades:rows.sort((a,b)=>Number(a.precio_mxn)-Number(b.precio_mxn)).slice(0,3).map(p=>Object.fromEntries(publicFields.filter(k=>p[k]!=null&&p[k]!=='').map(k=>[k,p[k]])))}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventario": {
+      "main": [
+        [
+          {
+            "node": "Filtrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  }
+}

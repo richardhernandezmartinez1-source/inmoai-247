@@ -1,0 +1,27 @@
+const r=$('Interpretar').first().json;
+const m=$('Preparar').first().json;
+const old=m.estado??{};
+const props=Array.isArray($json.propiedades)?$json.propiedades:[];
+const i=r.intencion;
+const pesos={informacion:10,zona:10,presupuesto:15,propiedad:15,pago:10,intencion:10,contacto:10,visita:20};
+const senales=r.reiniciar?{}:{...(old.senales??{})};
+if(i!=='saludo'&&!r.opcion_menu)for(const k of Object.keys(pesos))if(r.senales?.[k]===true)senales[k]=true;
+if(r.opcion_menu)senales.intencion=true;
+const score=Object.keys(pesos).reduce((s,k)=>s+(senales[k]===true?pesos[k]:0),0);
+const consentimiento=r.consentimiento??old.consentimiento??null;
+const visita=r.solicita_visita===true;
+const asesor=i!=='saludo'&&consentimiento===true&&(visita||score>=70||r.requiere_asesor===true||i==='asesor');
+const menu='¡Hola! 👋 Bienvenido a nuestra inmobiliaria.\n\nSoy tu asistente virtual, disponible las 24 horas.\n\n*¿En qué podemos ayudarte hoy?*\n\n1️⃣ Comprar un inmueble o terreno.\n2️⃣ Vender un inmueble o terreno.\n3️⃣ Rentar un inmueble o terreno.\n\nEscribe el número de la opción o cuéntame qué buscas.';
+const preguntas={comprar:'¡Excelente! 🏡 ¿Qué tipo de inmueble deseas comprar y en qué ciudad o zona?',vender:'¡Con mucho gusto! 🤝 ¿Qué tipo de inmueble deseas vender y dónde se encuentra ubicado?',rentar:'¡Perfecto! 🔑 ¿Qué tipo de inmueble deseas rentar y en qué ciudad o zona?'};
+const ai=typeof r.respuesta==='string'?r.respuesta.trim():'';
+const money=v=>v!=null&&v!==''&&Number.isFinite(Number(v))?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(v))+' MXN':'Consultar precio';
+let texto;
+if(i==='saludo')texto=menu;
+else if(r.opcion_menu && !r.buscar_propiedades)texto=preguntas[i];
+else if(visita)texto='La visita requiere confirmación de un asesor. '+(r.fecha_preferida?'¿Autorizas que un asesor te contacte para confirmar?':'¿Qué día y horario prefieres?');
+else if(i==='asesor')texto=consentimiento===true?'Gracias. Solicitaremos el contacto de un asesor.':'¿Autorizas que un asesor se comunique contigo?';
+else if(r.buscar_propiedades){
+ texto=props.length?'🏡 *Propiedades disponibles*\n\n'+props.slice(0,3).map(p=>{const a=[`*${p.titulo??'Propiedad'}*`,`Referencia: ${p.propiedad_id}`,`💰 ${money(p.precio_mxn??p.precio)}`];for(const [k,label] of Object.entries({ciudad:'Ciudad',zona:'Zona',colonia:'Colonia',recamaras:'Recámaras',banos:'Baños',estacionamientos:'Estacionamientos',terreno_m2:'Terreno (m²)',construccion_m2:'Construcción (m²)',amenidades:'Amenidades',acepta_credito:'Acepta crédito',descripcion:'Descripción',url_fotos:'Fotos',url_mapa:'Mapa'}))if(p[k]!=null&&p[k]!=='')a.push(`${label}: ${p[k]}`);return a.join('\n');}).join('\n\n')+'\n\n¿Te interesa alguna propiedad o prefieres filtrar por zona o presupuesto?':'No encontré coincidencias disponibles. ¿Deseas ajustar tu presupuesto o zona?';
+}else texto=ai||preguntas[i]||'¿En qué podemos ayudarte? Escribe menú para ver las opciones.';
+const estado={filtros:r.filtros??{},senales,intencion:i,menu_activo:i==='saludo',nombre:r.nombre??old.nombre??m.nombre??null,consentimiento,fecha_preferida:r.fecha_preferida??(r.reiniciar?null:old.fecha_preferida??null),solicita_visita:visita,datos_venta:i==='vender'?{...(r.reiniciar?{}:old.datos_venta??{}),...Object.fromEntries(Object.entries(r.opcion_menu?{}:r.datos_venta??{}).filter(([k,v])=>v!=null))}:{},ultimas_propiedades:r.buscar_propiedades?props.slice(0,3).map(p=>p.propiedad_id):r.reiniciar?[]:old.ultimas_propiedades??[]};
+return [{json:{telefono:m.telefono,id:m.id,texto:texto.slice(0,3800),score,asesor,estado}}];

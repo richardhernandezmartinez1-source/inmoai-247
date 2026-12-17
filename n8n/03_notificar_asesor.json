@@ -1,0 +1,52 @@
+{
+  "name": "InmoAI | Notificar asesor",
+  "nodes": [
+    {
+      "id": "20c52964-cad2-458c-b44c-109f0347e6c2",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "7397e8bb-4a0e-48c6-b299-c5668043d28e",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "REEMPLAZAR_CHAT_ID",
+        "text": "={{ \"Prospecto: \"+$json.telefono+\" | Score: \"+$json.score+\" | Estado: \"+JSON.stringify($json.estado) }}",
+        "additionalFields": {}
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City"
+  }
+}
